@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 
 from langgraph.types import Command
 
-from email_prac import workflow
+from email_ai_agent_latest import workflow
 
 import base64
 import os
@@ -21,16 +21,12 @@ import uuid
 import html
 
 
-# =========================================================
 # ENVIRONMENT
-# =========================================================
 
 load_dotenv()
 
 
-# =========================================================
 # FASTAPI
-# =========================================================
 
 app = FastAPI()
 
@@ -44,9 +40,8 @@ app.add_middleware(
 )
 
 
-# =========================================================
+
 # GOOGLE OAUTH
-# =========================================================
 
 oauth = OAuth()
 
@@ -77,9 +72,7 @@ oauth.register(
 )
 
 
-# =========================================================
 # BASE64 DECODER
-# =========================================================
 
 def decode_gmail_data(data):
 
@@ -100,9 +93,7 @@ def decode_gmail_data(data):
         return ""
 
 
-# =========================================================
 # EMAIL BODY EXTRACTION
-# =========================================================
 
 def extract_email_body(message):
 
@@ -112,9 +103,8 @@ def extract_email_body(message):
     )
 
 
-    # -----------------------------------------------------
     # Recursive MIME parser
-    # -----------------------------------------------------
+    
 
     def find_parts(part):
 
@@ -183,9 +173,7 @@ def extract_email_body(message):
         return ""
 
 
-    # -----------------------------------------------------
     # Convert HTML → plain text
-    # -----------------------------------------------------
 
     if mime_type == "text/html":
 
@@ -214,9 +202,7 @@ def extract_email_body(message):
         )
 
 
-    # -----------------------------------------------------
     # Safety cleanup
-    # -----------------------------------------------------
 
     body = html.unescape(
         body
@@ -237,9 +223,7 @@ def extract_email_body(message):
     return body.strip()
 
 
-# =========================================================
 # HOME
-# =========================================================
 
 @app.get(
     "/",
@@ -335,9 +319,7 @@ async def home():
     """
 
 
-# =========================================================
 # LOGIN
-# =========================================================
 
 @app.get("/login")
 async def login(
@@ -358,9 +340,7 @@ async def login(
     )
 
 
-# =========================================================
 # GOOGLE CALLBACK
-# =========================================================
 
 @app.get(
     "/auth/google/callback"
@@ -369,18 +349,15 @@ async def google_callback(
     request: Request
 ):
 
-    # -----------------------------------------------------
     # Get OAuth token
-    # -----------------------------------------------------
+    
 
     token = await oauth.google.authorize_access_token(
         request
     )
     request.session["access_token"] = token["access_token"]
 
-    # -----------------------------------------------------
     # Gmail credentials
-    # -----------------------------------------------------
 
     creds = Credentials(
         token=token["access_token"]
@@ -394,9 +371,7 @@ async def google_callback(
     )
 
 
-    # -----------------------------------------------------
     # GET LATEST EMAIL
-    # -----------------------------------------------------
 
     result = (
         gmail.users()
@@ -425,9 +400,7 @@ async def google_callback(
     latest = messages[0]
 
 
-    # -----------------------------------------------------
     # GET COMPLETE EMAIL
-    # -----------------------------------------------------
 
     message = (
         gmail.users()
@@ -441,9 +414,7 @@ async def google_callback(
     )
 
 
-    # -----------------------------------------------------
     # HEADERS
-    # -----------------------------------------------------
 
     headers = message.get(
         "payload",
@@ -481,18 +452,14 @@ async def google_callback(
             subject = value
 
 
-    # -----------------------------------------------------
     # BODY
-    # -----------------------------------------------------
 
     body = extract_email_body(
         message
     )
 
 
-    # -----------------------------------------------------
     # LANGGRAPH THREAD
-    # -----------------------------------------------------
 
     graph_thread_id = str(
         uuid.uuid4()
@@ -506,9 +473,7 @@ async def google_callback(
     }
 
 
-    # -----------------------------------------------------
     # GRAPH STATE
-    # -----------------------------------------------------
 
     state = {
 
@@ -547,9 +512,7 @@ async def google_callback(
     }
 
 
-    # -----------------------------------------------------
     # RUN GRAPH
-    # -----------------------------------------------------
 
     result = workflow.invoke(
         state,
@@ -557,9 +520,7 @@ async def google_callback(
     )
 
 
-    # -----------------------------------------------------
     # HITL INTERRUPTED
-    # -----------------------------------------------------
 
     if "__interrupt__" in result:
 
@@ -591,9 +552,7 @@ async def google_callback(
         )
 
 
-    # -----------------------------------------------------
     # NORMAL RESULT
-    # -----------------------------------------------------
 
     return HTMLResponse(
 
@@ -621,9 +580,7 @@ async def google_callback(
     )
 
 
-# =========================================================
 # HITL APPROVE
-# =========================================================
 
 @app.post("/approve/{thread_id}")
 async def approve(thread_id: str, request: Request):
@@ -699,9 +656,7 @@ async def approve(thread_id: str, request: Request):
         </html>
     """)
 
-# =========================================================
 # HITL REJECT
-# =========================================================
 
 @app.post(
     "/reject/{thread_id}"
@@ -755,9 +710,7 @@ async def reject(
     )
 
 
-# =========================================================
 # HITL PAGE
-# =========================================================
 
 def hitl_page(
     thread_id,
@@ -983,9 +936,7 @@ def hitl_page(
     """
 
 
-# =========================================================
 # RESULT PAGE
-# =========================================================
 
 def result_page(
     subject,
@@ -1081,9 +1032,7 @@ def result_page(
     """
 
 
-# =========================================================
 # APPROVAL RESULT PAGE
-# =========================================================
 
 def approval_result_page(
     approved,
