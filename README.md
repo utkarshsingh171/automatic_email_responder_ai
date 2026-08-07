@@ -6,6 +6,7 @@ An AI-powered email assistant that reads Gmail emails, understands whether a rep
 
 - 🔐 Gmail login using Google OAuth
 - 📩 Fetches emails from Gmail
+- 🔐 Guardrails
 - 🤖 AI-based email classification
 - ✅ Categorizes emails into:
   - `should_reply`
@@ -21,6 +22,8 @@ An AI-powered email assistant that reads Gmail emails, understands whether a rep
 Gmail
   ↓
 Fetch Email
+  ↓
+Guardrails
   ↓
 AI Classification
   ↓
@@ -43,6 +46,8 @@ Python
 FastAPI
 LangGraph
 LangChain
+Guardrails
+HITL
 Gmail API
 Google OAuth
 Ollama / LLM
